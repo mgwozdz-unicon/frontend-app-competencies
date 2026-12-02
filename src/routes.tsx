@@ -1,25 +1,16 @@
-import { templateRole } from './constants';
+import { competenciesRole } from './constants';
 
 const routes = [
   {
-    id: 'org.openedx.frontend.route.template.main',
-    path: 'template',
+    id: 'org.openedx.frontend.route.competencies.main',
+    path: 'competencies',
     handle: {
-      roles: [templateRole],
+      roles: [competenciesRole],
     },
     async lazy() {
-      const module = await import(/* webpackChunkName: "template-main" */ './Main');
+      const module = await import(/* webpackChunkName: "competencies-main" */ './Main');
       return { Component: module.default };
     },
-    children: [
-      {
-        index: true,
-        async lazy() {
-          const module = await import(/* webpackChunkName: "template-example" */ './example/ExamplePage');
-          return { Component: module.default };
-        },
-      },
-    ],
   },
 ];
 

@@ -4,10 +4,10 @@
 apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
-  name: "frontend-template-application"
-  description: "A template for Open edX frontend applications."
+  name: "frontend-app-competencies"
+  description: "Open edX frontend app for competency based education (CBE)."
   links:
-    - url: "https://github.com/openedx/frontend-template-application/blob/main/README.rst"
+    - url: "https://github.com/openedx/frontend-app-competencies/blob/main/README.rst"
       title: "README"
       icon: "Article"
   annotations:

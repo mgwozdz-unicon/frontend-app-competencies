@@ -12,7 +12,7 @@ const Main = () => {
     <CurrentAppProvider appId={appId}>
       <Helmet>
         <title>
-          {formatMessage(messages['template.page.title'], {
+          {formatMessage(messages['competencies.page.title'], {
             siteName: getSiteConfig().siteName,
           })}
         </title>

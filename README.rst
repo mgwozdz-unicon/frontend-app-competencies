@@ -1,81 +1,73 @@
-frontend-template-application
-#############################
+frontend-app-competencies
+#########################
 
 |license-badge| |status-badge| |ci-badge| |codecov-badge|
 
+.. |license-badge| image:: https://img.shields.io/github/license/openedx/frontend-app-competencies.svg
+    :target: https://github.com/openedx/frontend-app-competencies/blob/main/LICENSE
+    :alt: License
+
+.. |status-badge| image:: https://img.shields.io/badge/Status-Experimental-orange
+
+.. |ci-badge| image:: https://github.com/openedx/frontend-app-competencies/actions/workflows/ci.yml/badge.svg
+    :target: https://github.com/openedx/frontend-app-competencies/actions/workflows/ci.yml
+    :alt: Continuous Integration
+
+.. |codecov-badge| image:: https://codecov.io/github/openedx/frontend-app-competencies/coverage.svg?branch=main
+    :target: https://codecov.io/github/openedx/frontend-app-competencies?branch=main
+    :alt: Codecov
+
 Purpose
-*******
+=======
 
-This repository is a template for Open edX frontend applications built on
-`frontend-base`_: a library that plugs into the Open edX frontend shell,
-rather than a standalone micro-frontend bundled with its own webpack build.
-It is flagged as a Template Repository, meaning it can be used as a basis for
-new GitHub repositories by clicking the green "Use this template" button
-above. The rest of this document describes how to work with your new frontend
-application **after you've created a new repository from the template.**
+This is the Open edX frontend app for competency based education.
+Currently, its purpose is to show learners their progress toward the
+competencies a course is tagged with, starting with widgets on the Progress
+tab of the Learning frontend app.
 
-The legacy standalone MFE template (pre-``frontend-base``) lives on `the
-legacy-mfe branch`_.
+This package is a `frontend-base`_ application: a library that plugs into
+the Open edX frontend shell rather than a standalone webpack-bundled MFE.
 
 .. _frontend-base: https://github.com/openedx/frontend-base
-.. _the legacy-mfe branch: https://github.com/openedx/frontend-template-application/tree/legacy-mfe
 
 Getting Started
-***************
-
-After copying the template repository, you'll want to do a find-and-replace
-to replace all instances of ``frontend-template-application`` with the name
-of your new repository. You should also pick a new ``appId`` and role name
-in ``src/constants.ts``, and a friendly title in ``public/index.html``.
+===============
 
 Prerequisites
-=============
+-------------
 
-`Tutor`_ is currently recommended as the development environment for your
-new app. You can refer to the `relevant tutor-mfe documentation`_ to get
-started using it.
+`Tutor`_ is the recommended platform for developing a frontend app.  See
+the `relevant tutor-mfe documentation`_ to get started.
 
 .. _Tutor: https://github.com/overhangio/tutor
 
 .. _relevant tutor-mfe documentation: https://github.com/overhangio/tutor-mfe#mfe-development
 
-Cloning and Startup
-===================
+This app needs a running Open edX LMS, which is `openedx-platform`_.  The
+competency data it will display comes from `openedx-core`_, a library of
+Django apps that ``openedx-platform`` installs.
 
-In the following steps, replace "[PLACEHOLDER]" with the name of the repo
-you created when copying this template above.
+.. _openedx-platform: https://github.com/openedx/openedx-platform
+.. _openedx-core: https://github.com/openedx/openedx-core
 
-1. Clone your new repo:
+Standalone Development
+----------------------
 
-   ``git clone https://github.com/openedx/frontend-app-[PLACEHOLDER].git``
+Use the version of Node specified in the ``.nvmrc`` file.
 
-2. Use the version of Node specified in the ``.nvmrc`` file.
+To run this app against a running Open edX backend:
 
-   Using other major versions of Node *may* work, but is unsupported. This
-   repository includes an ``.nvmrc`` file to help set the correct Node
-   version via `nvm <https://github.com/nvm-sh/nvm>`_.
+.. code-block:: sh
 
-3. Install npm dependencies:
+    npm install
+    npm run dev
 
-   ``cd frontend-app-[PLACEHOLDER] && npm install``
+The dev server picks up configuration from ``site.config.dev.tsx`` and
+serves the app at the port and public path configured in the ``dev``
+script in ``package.json``.
 
-4. (Optional) Update the port and public path used for local development by
-   editing the ``dev`` script in ``package.json``. The default is
-   ``PORT=8080 PUBLIC_PATH=/template``.
-
-5. Start the dev server:
-
-   ``npm run dev``
-
-The dev server will be available at
-`http://apps.local.openedx.io:8080 <http://apps.local.openedx.io:8080>`_
-(or whatever port you configured), under the public path you configured.
-
-Local Development Against frontend-base
-=======================================
-
-To develop your app and a local checkout of ``frontend-base`` in tandem, use
-the built-in npm workspace support:
+To develop against a local checkout of ``frontend-base`` at the same time,
+bind-mount it as an npm workspace:
 
 .. code-block:: sh
 
@@ -84,70 +76,27 @@ the built-in npm workspace support:
     npm install
     npm run dev:packages
 
-Bind mounts are used instead of symlinks because Node resolves symlinks to
-their real paths, which breaks hoisted dependency resolution. When you are
-done, unmount with ``sudo umount packages/frontend-base``.
+Building and Testing
+--------------------
 
-Making Your New Project's README File
-=====================================
+To lint, test, and build locally:
 
-Move ``README-template-frontend-app.rst`` to your project's ``README.rst``
-file. Please fill out all the sections - this helps other developers
-understand your app, how to install it, and how to use it.
+.. code-block:: sh
 
-Repository Setup
-================
+    npm run lint
+    npm test
+    npm run build
+    npm run build:ci
 
-A repository created from a template inherits its files, but not its GitHub
-settings. Once your new repository exists, set up the following by hand:
+``npm run build`` compiles the library into ``dist/`` via ``tsc`` and
+``tsc-alias``.  This is what gets published and consumed by sites.
 
-1. **Branch protection** on ``main``, requiring the ``Default CI`` and
-   ``Lockfile Version check`` jobs. Leave room for a maintainer to push
-   ``stable`` non-fast-forward, which is how a major graduates.
-
-2. **Secrets and publishing.** ``CODECOV_TOKEN`` for coverage uploads, and
-   ``OPENEDX_SEMANTIC_RELEASE_GITHUB_TOKEN`` for ``semantic-release`` to tag
-   and create GitHub releases. Publishing to NPM uses OIDC rather than a
-   token, so it needs no secret: instead, add the ``Release CI`` workflow as
-   a `trusted publisher`_ for your package on npmjs.com. Both ``.releaserc``
-   and the workflow ship ready to use; the workflow publishes from any
-   repository that is not flagged as a template.
-
-3. **``catalog-info.yaml``**, so the component appears in Backstage with the
-   right name, description, owner and links. See `OEP-55`_.
-
-4. **A ``stable`` branch**, cut from ``main`` when the app is first ready for
-   production use. Until then ``main`` publishes alphas and there is nothing
-   on the ``latest`` dist-tag. The branch layout is described in your new
-   repository's README, and settled in `OEP-10 ADR 0002`_.
-
-.. _trusted publisher: https://docs.npmjs.com/trusted-publishers
-.. _OEP-55: https://docs.openedx.org/projects/openedx-proposals/en/latest/processes/oep-0055-proc-project-maintainers.html
-.. _OEP-10 ADR 0002: https://docs.openedx.org/projects/openedx-proposals/en/latest/processes/oep-0010/decisions/0002-frontend-stable-branches.html
-
-Developing
-**********
-
-This section concerns development of ``frontend-template-application``
-itself, not the templated copy.
-
-One of the goals of this repository is for it to function correctly as a
-frontend-base application (``npm install && npm run dev``) even if no
-modifications are made. This ensures that developers get a *practical*
-working example, not just a theoretical one.
-
-This also means, of course, that any committed code should be tested and
-subject to both CI and branch protection rules.
-
-The same goes for the release setup: ``.releaserc`` and the ``Release CI``
-workflow are here so that copies get a working, `OEP-10 ADR 0002`_-conformant
-one without editing anything. This repository is not itself published, so the
-workflow's job is gated on the template flag and never runs here. Keep both
-in sync with the ADR rather than with whatever any one app repository happens
-to be doing.
+``npm run build:ci`` runs ``openedx build`` against ``site.config.ci.tsx``
+so webpack traverses the full app graph.  This catches issues, such as
+broken lazy-loaded imports, that ``tsc`` and Jest would not surface.
 
 Project Structure
-=================
+-----------------
 
 The layout follows the standard `frontend-base app layout`_:
 
@@ -158,62 +107,121 @@ The layout follows the standard `frontend-base app layout`_:
 - ``src/Main.tsx`` - the root component for the app's routes
 - ``src/slots.tsx`` - the slot operations the app applies to the shell
 - ``src/slots/`` - the slots this app offers to consumers
+- ``src/widgets/`` - the widgets this app inserts into slots
 - ``src/style.scss`` - app-scoped runtime styles
 
-For more, see the `frontend-base migration how-to`_.
-
 .. _frontend-base app layout: https://github.com/openedx/frontend-base/blob/main/docs/how_tos/migrate-frontend-app.md#src-file-structure
-.. _frontend-base migration how-to: https://github.com/openedx/frontend-base/blob/main/docs/how_tos/migrate-frontend-app.md
 
-Build Process Notes
-===================
+Configuration
+-------------
 
-**Library build**
+``getAppConfig`` resolves three sources, in order of increasing
+precedence: the app's bundled ``defaultConfig``, the site's
+``commonAppConfig``, and the app's ``config``.  The first is set in
+``src/app.ts`` at build time.  The other two are the operator's, the
+second applying to every app on the site and the third to this app
+alone; in edx-platform they arrive as ``MFE_CONFIG`` and
+``MFE_CONFIG_OVERRIDES['<app>']``.  See `ADR 0017`_.
 
-``npm run build`` compiles the library into ``dist/`` via ``tsc`` and
-``tsc-alias``. This is what gets published and consumed by sites.
+The app does not read any configuration values yet.
 
-**CI build**
-
-``npm run build:ci`` runs ``openedx build`` against ``site.config.ci.tsx``
-so webpack traverses the full app graph. This catches issues (like broken
-lazy-loaded imports) that ``tsc`` and Jest would not surface.
+.. _ADR 0017: https://github.com/openedx/frontend-base/blob/main/docs/decisions/0017-bundled-app-config-defaults.rst
 
 Internationalization
-====================
+--------------------
 
 Please refer to the `frontend-base i18n howto`_ for documentation on
 internationalization.
 
 .. _frontend-base i18n howto: https://github.com/openedx/frontend-base/blob/main/docs/how_tos/i18n.rst
 
+Branches and Releases
+=====================
+
+This app is published to NPM by ``semantic-release``, and its branches follow
+`OEP-10 ADR 0002`_:
+
+``main``
+  Unstable.  Every merge publishes a prerelease on the ``alpha`` dist-tag.
+  Breaking changes land here with no DEPR process and no warning, so it is
+  not supported in production.  All changes, including bug fixes, should
+  target this branch first.
+
+``stable``
+  Carries the newest stable major and owns the ``latest`` dist-tag.  Changes
+  arrive here as backports from ``main``, and no breaking change lands after
+  publication.
+
+``n.x`` and ``n.m.x``
+  Maintenance branches for majors and minors that ``stable`` has moved past.
+  Each owns the dist-tag matching its own name, so consumers select a
+  maintained line by semver range, e.g. ``"1.x"``.
+
+Cut ``stable`` from ``main`` when the app is first ready for production use;
+until then, ``main`` and its alphas are all there is.  Both ``.releaserc`` and
+the ``Release CI`` workflow already know the whole layout, including the
+maintenance branch patterns, so a new line starts publishing as soon as it is
+pushed.
+
+.. _OEP-10 ADR 0002: https://docs.openedx.org/projects/openedx-proposals/en/latest/processes/oep-0010/decisions/0002-frontend-stable-branches.html
+
+Slots
+=====
+
+This app does not offer any slots yet.  When it does, each one will be
+documented in the ``src/slots/`` directory.  See `the slots ADR`_ for
+naming and lifecycle conventions.
+
+.. _the slots ADR: https://github.com/openedx/frontend-base/blob/main/docs/decisions/0009-slot-naming-and-lifecycle.rst
+
+Development Roadmap
+===================
+
+The work planned for this app is tracked as epics in the ``openedx-core``
+repository, in rough descending order of priority:
+
+- `View competency criteria for gradeable subsections`_
+- `View competency status of gradeable subsections`_
+- `Competency status summary sidebar`_
+- `Competency status sunburst`_
+- `Competency status sunburst tooltip`_
+- `Recommended next action`_
+
+.. _View competency criteria for gradeable subsections: https://github.com/openedx/openedx-core/issues/730
+.. _View competency status of gradeable subsections: https://github.com/openedx/openedx-core/issues/736
+.. _Competency status summary sidebar: https://github.com/openedx/openedx-core/issues/742
+.. _Competency status sunburst: https://github.com/openedx/openedx-core/issues/745
+.. _Competency status sunburst tooltip: https://github.com/openedx/openedx-core/issues/749
+.. _Recommended next action: https://github.com/openedx/openedx-core/issues/753
+
 Getting Help
-************
+============
 
 If you're having trouble, we have discussion forums at
 https://discuss.openedx.org where you can connect with others in the
 community.
 
 Our real-time conversations are on Slack. You can request a `Slack
-invitation`_, then join our `community Slack workspace`_. Because this is a
-frontend repository, the best place to discuss it would be in the
-`#wg-frontend channel`_.
+invitation`_, then join our `community Slack workspace`_.  Work on
+this app is discussed in the `#competency-criteria channel`_.  For general
+frontend questions, the best place is the `#wg-frontend channel`_.
 
 For anything non-trivial, the best path is to open an issue in this
-repository with as many details about the issue you are facing as you can
-provide.
+repository with as many details about the issue you are facing as you
+can provide.
 
-https://github.com/openedx/frontend-template-application/issues
+https://github.com/openedx/frontend-app-competencies/issues
 
 For more information about these options, see the `Getting Help`_ page.
 
 .. _Slack invitation: https://openedx.org/slack
 .. _community Slack workspace: https://openedx.slack.com/
+.. _#competency-criteria channel: https://openedx.slack.com/archives/C09A1BN1CSE
 .. _#wg-frontend channel: https://openedx.slack.com/archives/C04BM6YC7A6
 .. _Getting Help: https://openedx.org/getting-help
 
 License
-*******
+=======
 
 The code in this repository is licensed under the AGPLv3 unless otherwise
 noted.
@@ -221,21 +229,22 @@ noted.
 Please see `LICENSE <LICENSE>`_ for details.
 
 Contributing
-************
+============
 
-Contributions are very welcome. Please read `How To Contribute`_ for details.
+Contributions are very welcome.  Please read `How To Contribute`_ for
+details.
 
 .. _How To Contribute: https://openedx.org/r/how-to-contribute
 
 This project is currently accepting all types of contributions, bug fixes,
-security fixes, maintenance work, or new features. However, please make
+security fixes, maintenance work, or new features.  However, please make
 sure to have a discussion about your new feature idea with the maintainers
-prior to beginning development to maximize the chances of your change being
-accepted. You can start a conversation by creating a new issue on this repo
-summarizing your idea.
+prior to beginning development to maximize the chances of your change
+being accepted. You can start a conversation by creating a new issue on
+this repo summarizing your idea.
 
 The Open edX Code of Conduct
-****************************
+============================
 
 All community members are expected to follow the `Open edX Code of
 Conduct`_.
@@ -243,30 +252,16 @@ Conduct`_.
 .. _Open edX Code of Conduct: https://openedx.org/code-of-conduct/
 
 People
-******
+======
 
-The assigned maintainers for this component and other project details may
-be found in `Backstage`_. Backstage pulls this data from the
+The assigned maintainers for this component and other project details
+may be found in `Backstage`_. Backstage pulls this data from the
 ``catalog-info.yaml`` file in this repo.
 
-.. _Backstage: https://open-edx-backstage.herokuapp.com/catalog/default/component/frontend-template-application
+.. _Backstage: https://open-edx-backstage.herokuapp.com/catalog/default/component/frontend-app-competencies
 
 Reporting Security Issues
-*************************
+=========================
 
-Please do not report security issues in public, and email
+Please do not report security issues in public.  Email
 security@openedx.org instead.
-
-.. |license-badge| image:: https://img.shields.io/github/license/openedx/frontend-template-application.svg
-    :target: https://github.com/openedx/frontend-template-application/blob/main/LICENSE
-    :alt: License
-
-.. |status-badge| image:: https://img.shields.io/badge/Status-Maintained-brightgreen
-
-.. |ci-badge| image:: https://github.com/openedx/frontend-template-application/actions/workflows/ci.yml/badge.svg
-    :target: https://github.com/openedx/frontend-template-application/actions/workflows/ci.yml
-    :alt: Continuous Integration
-
-.. |codecov-badge| image:: https://codecov.io/github/openedx/frontend-template-application/coverage.svg?branch=main
-    :target: https://codecov.io/github/openedx/frontend-template-application?branch=main
-    :alt: Codecov

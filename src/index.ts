@@ -1,2 +1,2 @@
-export { default as templateApp } from './app';
-export { default as templateRoutes } from './routes';
+export { default as competenciesApp } from './app';
+export { default as competenciesRoutes } from './routes';
