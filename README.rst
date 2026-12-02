@@ -101,14 +101,11 @@ Project Structure
 The layout follows the standard `frontend-base app layout`_:
 
 - ``src/app.ts`` - the app configuration imported by ``site.config.*.tsx``
-- ``src/constants.ts`` - the app's ``appId`` and role identifiers
+- ``src/constants.ts`` - the app's ``appId``
 - ``src/index.ts`` - the package's public exports (this is a library)
-- ``src/routes.tsx`` - the app's react-router routes
-- ``src/Main.tsx`` - the root component for the app's routes
 - ``src/slots.tsx`` - the slot operations the app applies to the shell
 - ``src/slots/`` - the slots this app offers to consumers
 - ``src/widgets/`` - the widgets this app inserts into slots
-- ``src/style.scss`` - app-scoped runtime styles
 
 .. _frontend-base app layout: https://github.com/openedx/frontend-base/blob/main/docs/how_tos/migrate-frontend-app.md#src-file-structure
 
